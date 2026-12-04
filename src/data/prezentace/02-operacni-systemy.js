@@ -1,6 +1,5 @@
 // Prezentace 2: Operační systémy
-window.PRESENTATIONS_LIST = window.PRESENTATIONS_LIST || [];
-window.PRESENTATIONS_LIST.push(  {
+export const operacniSystemy = {
     id: 'os-zaklady',
     title: 'Co je to Operační systém?',
     subtitle: 'Dirigent, překladatel a vládce počítače – jak oživuje hardware a řídí stovky programů naráz.',
@@ -213,4 +212,4 @@ window.PRESENTATIONS_LIST.push(  {
         correctIndex: 1
       }
     ]
-  });
+  };

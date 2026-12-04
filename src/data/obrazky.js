@@ -1,5 +1,5 @@
 // Vestavěná SVG schémata a obrázky pro prezentace
-window.PRESET_IMAGES = [
+export const PRESET_IMAGES = [
   {
     id: 'ascii',
     name: 'ASCII Tabulka a Binární kód',
@@ -122,4 +122,3 @@ window.PRESET_IMAGES = [
     `)
   }
 ];
-window.PRESENTATIONS_LIST = [];

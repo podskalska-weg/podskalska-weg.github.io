@@ -1,0 +1,769 @@
+:root {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Tmavý styl portálu (index.html & prezentovat.html) */
+  --canvas-bg: #060a12;
+  --page-bg: #0b1120;
+  --card-bg: #0f172a;
+  --card-alt: #111c33;
+  --surface-deep: #020617;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --ink: #ffffff;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --dim: #64748b;
+
+  /* Akcent 1: Zadání (cyan z portálu) */
+  --zadani-accent: #00d2ff;
+  --zadani-soft: rgba(0, 210, 255, 0.12);
+  --zadani-border: rgba(0, 210, 255, 0.38);
+
+  /* Akcent 2: Tahák (amber z prezentovat.html) */
+  --tahak-accent: #fbbf24;
+  --tahak-soft: rgba(251, 191, 36, 0.12);
+  --tahak-border: rgba(251, 191, 36, 0.38);
+
+  /* Upozornění (>!) */
+  --warn-accent: #fb7185;
+  --warn-bg: rgba(244, 63, 94, 0.11);
+  --warn-border: rgba(244, 63, 94, 0.4);
+}
+
+/* Volitelný světlý režim pro tisk na papír */
+body.theme-light {
+  --canvas-bg: #cbd5e1;
+  --page-bg: #ffffff;
+  --card-bg: #f8fafc;
+  --card-alt: #f1f5f9;
+  --surface-deep: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --ink: #0f172a;
+  --text: #334155;
+  --muted: #64748b;
+  --dim: #94a3b8;
+
+  --zadani-accent: #0284c7;
+  --zadani-soft: #f0f9ff;
+  --zadani-border: #bae6fd;
+
+  --tahak-accent: #b45309;
+  --tahak-soft: #fffbeb;
+  --tahak-border: #fde68a;
+
+  --warn-accent: #be123c;
+  --warn-bg: #fff1f2;
+  --warn-border: #fecdd3;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--text);
+  background: var(--canvas-bg);
+  line-height: 1.55;
+  font-size: 13.5px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Celostránkové pozadí pro tisk (eliminuje bílé okraje u tmavého PDF) */
+.print-bg {
+  display: none;
+}
+
+/* ===== HORNÍ LIŠTA (styl prezentovat.html) ===== */
+.topbar-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(2, 6, 23, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 20px;
+  color: #f8fafc;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.toolbar select,
+.toolbar button {
+  font-family: inherit;
+  font-size: 13px;
+  border-radius: 10px;
+  border: 1px solid #1e293b;
+  padding: 7px 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.toolbar select {
+  background: #0f172a;
+  color: #f8fafc;
+  min-width: 210px;
+  font-weight: 600;
+}
+.toolbar select:focus {
+  outline: none;
+  border-color: #00d2ff;
+}
+
+.btn {
+  background: #0f172a;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+.btn:hover {
+  background: #1e293b;
+  color: #ffffff;
+  border-color: #334155;
+}
+
+.btn-mode.active-zadani {
+  background: rgba(0, 210, 255, 0.18);
+  border-color: rgba(0, 210, 255, 0.55);
+  color: #00d2ff;
+}
+.btn-mode.active-tahak {
+  background: rgba(251, 191, 36, 0.16);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fcd34d;
+}
+
+.btn-edit.is-active {
+  background: #fbbf24;
+  border-color: #fbbf24;
+  color: #020617;
+  font-weight: 700;
+}
+
+.btn-save.has-changes {
+  background: rgba(0, 210, 255, 0.16);
+  border-color: rgba(0, 210, 255, 0.5);
+  color: #00d2ff;
+}
+
+.btn-primary {
+  background: #00d2ff;
+  border-color: #00d2ff;
+  color: #020617;
+  font-weight: 800;
+  box-shadow: 0 0 18px rgba(0, 210, 255, 0.25);
+}
+.btn-primary:hover {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #020617;
+}
+
+/* ===== LIŠTA PRO PŘÍMOU EDITACI V DOKUMENTU ===== */
+.edit-ribbon {
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 20px;
+  background: #0b1120;
+  border-top: 1px solid #1e293b;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+.edit-ribbon.open { display: flex; }
+
+.ribbon-label {
+  font-weight: 700;
+  color: #fbbf24;
+  margin-right: 6px;
+}
+
+.ribbon-sep {
+  width: 1px;
+  height: 18px;
+  background: #1e293b;
+  margin: 0 4px;
+}
+
+.ribbon-btn {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.ribbon-btn:hover {
+  background: #1e293b;
+  border-color: rgba(0, 210, 255, 0.45);
+  color: #fff;
+}
+
+/* ===== LIST A4 ===== */
+.sheet {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 24px auto 48px;
+  padding: 13mm 14mm;
+  background: var(--page-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  position: relative;
+  z-index: 1;
+}
+
+body.theme-light .sheet {
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+}
+
+.sheet.mode-zadani {
+  --accent: var(--zadani-accent);
+  --accent-soft: var(--zadani-soft);
+  --accent-border: var(--zadani-border);
+}
+.sheet.mode-tahak {
+  --accent: var(--tahak-accent);
+  --accent-soft: var(--tahak-soft);
+  --accent-border: var(--tahak-border);
+}
+
+/* Obalovací rámec pro opakující se horní/dolní okraj při tisku */
+.print-frame,
+.print-frame > tbody,
+.print-frame > tbody > tr,
+.print-frame > tbody > tr > td {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+}
+.print-frame > thead,
+.print-frame > tfoot {
+  display: none;
+}
+
+/* ===== HLAVIČKA DOKUMENTU (čistá, bez WEG a metadat) ===== */
+.doc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1.5px solid var(--border);
+  position: relative;
+}
+.doc-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1.5px;
+  width: 110px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.doc-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+}
+
+/* ===== ÚVODNÍ KARTA ===== */
+.doc-lead {
+  background: var(--card-bg);
+  border: 1px solid var(--accent-border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 11px 15px;
+  margin-bottom: 13px;
+  font-size: 13.5px;
+  color: var(--text);
+  position: relative;
+}
+.doc-lead p:last-child { margin-bottom: 0; }
+
+/* ===== KARTY SEKCÍ (styl prezentací) ===== */
+.doc-section {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 16px;
+  margin-bottom: 11px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  position: relative;
+}
+
+.doc-section.has-steps {
+  border: none;
+  padding: 0;
+  background: transparent;
+  break-inside: auto;
+  page-break-inside: auto;
+}
+
+.doc-content h2 {
+  margin: 0 0 9px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--border);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.doc-content h2::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.doc-section.has-steps > h2 {
+  margin: 14px 0 10px;
+  border-bottom: 1.5px solid var(--accent-border);
+  padding-bottom: 7px;
+  font-size: 15.5px;
+}
+
+/* Podkarty pro kroky (###) */
+.step-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 12px;
+  padding: 11px 15px;
+  margin-bottom: 9px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  position: relative;
+}
+
+.doc-content h3 {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--accent);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+/* ===== TYPOGRAFIE OBSAHU ===== */
+.doc-content p {
+  margin: 0 0 8px;
+}
+.doc-section > *:last-child,
+.step-card > *:last-child {
+  margin-bottom: 0;
+}
+
+.doc-content strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.doc-content ul,
+.doc-content ol {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+
+.doc-content li {
+  margin-bottom: 4px;
+}
+.doc-content li:last-child {
+  margin-bottom: 0;
+}
+.doc-content ul li::marker,
+.doc-content ol li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Checklist ([ ]) */
+.doc-content ul.checklist {
+  list-style: none;
+  padding-left: 0;
+  margin: 4px 0 6px;
+}
+.doc-content ul.checklist li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 10px;
+  align-items: start;
+  margin-bottom: 6px;
+  break-inside: avoid;
+}
+.cb {
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  border: 1.8px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent-soft);
+  display: inline-block;
+}
+
+/* Zvýrazněné boxy (> a >!) */
+.callout {
+  margin: 9px 0 2px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--accent-border);
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  font-size: 12.8px;
+  color: var(--text);
+  break-inside: avoid;
+  page-break-inside: avoid;
+  position: relative;
+}
+.callout.warn {
+  border-color: var(--warn-border);
+  border-left-color: var(--warn-accent);
+  background: var(--warn-bg);
+}
+
+/* Příkazy a kód (čipy jako v prezentacích) */
+.doc-content code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  font-weight: 600;
+  background: var(--surface-deep);
+  border: 1px solid var(--border);
+  padding: 1.5px 6px;
+  border-radius: 6px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.doc-content pre {
+  background: var(--surface-deep);
+  border: 1px solid var(--border);
+  color: #f8fafc;
+  padding: 10px 14px;
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 8px 0;
+  break-inside: avoid;
+}
+body.theme-light .doc-content pre {
+  background: #0f172a;
+  color: #f8fafc;
+}
+.doc-content pre code {
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 0;
+  white-space: pre;
+}
+
+/* Tabulky */
+.doc-content table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 9px 0 4px;
+  font-size: 12.5px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-deep);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+body.theme-light .doc-content table {
+  background: #ffffff;
+}
+.doc-content th,
+.doc-content td {
+  padding: 6.5px 10px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+.doc-content th:last-child,
+.doc-content td:last-child {
+  border-right: none;
+}
+.doc-content tbody tr:last-child td {
+  border-bottom: none;
+}
+.doc-content th {
+  background: var(--card-alt);
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1.5px solid var(--accent-border);
+}
+.doc-content tbody tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.02);
+}
+body.theme-light .doc-content tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+.doc-content td code {
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* ===== REŽIM PŘÍMÉ EDITACE ===== */
+.sheet.is-editing {
+  outline: 2px dashed #fbbf24;
+  outline-offset: 6px;
+}
+.sheet.is-editing [contenteditable="true"]:focus {
+  outline: none;
+}
+.sheet.is-editing .doc-title {
+  border-radius: 8px;
+  padding: 2px 8px;
+  margin-left: -8px;
+  background: rgba(251, 191, 36, 0.12);
+}
+.sheet.is-editing .doc-section:hover,
+.sheet.is-editing .step-card:hover,
+.sheet.is-editing .doc-lead:hover,
+.sheet.is-editing .callout:hover {
+  border-color: rgba(251, 191, 36, 0.65);
+}
+.sheet.is-editing td:focus,
+.sheet.is-editing th:focus {
+  background: rgba(251, 191, 36, 0.14) !important;
+}
+
+/* Tlačítko pro smazání bloku v režimu úprav */
+.block-del-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  background: rgba(244, 63, 94, 0.15);
+  color: #fb7185;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease, background 0.12s ease;
+  user-select: none;
+}
+.sheet.is-editing .doc-section:hover > .block-del-btn,
+.sheet.is-editing .step-card:hover > .block-del-btn,
+.sheet.is-editing .doc-lead:hover > .block-del-btn,
+.sheet.is-editing .callout:hover > .block-del-btn {
+  opacity: 1;
+}
+.block-del-btn:hover {
+  background: #f43f5e;
+  color: #fff;
+}
+
+/* ===== MODÁL PRO IMPORT NOVÉHO ÚKOLU ===== */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(6px);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+
+.modal {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #1e293b;
+  width: min(940px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  padding: 22px 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+.modal h2 { margin: 0 0 8px; font-size: 18px; color: #fff; }
+.modal-hint {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-bottom: 14px;
+  background: #0b1120;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #1e293b;
+}
+.modal-hint code {
+  color: #00d2ff;
+  font-family: var(--font-mono);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.form-field { display: flex; flex-direction: column; gap: 5px; }
+.form-field label { font-size: 12px; font-weight: 700; color: #94a3b8; }
+.form-field input,
+.form-field textarea {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 9px 11px;
+  background: #0b1120;
+  color: #f8fafc;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+}
+.form-field input:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: #00d2ff;
+}
+.form-field textarea {
+  font-family: var(--font-mono);
+  min-height: 230px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.textareas-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ===== EXPORT DO PDF (A4, bez bílých okrajů i v tmavém režimu) ===== */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: var(--page-bg) !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print,
+  .block-del-btn {
+    display: none !important;
+  }
+
+  .print-bg {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: var(--page-bg);
+    z-index: 0;
+  }
+
+  .sheet {
+    width: 100%;
+    min-height: auto;
+    margin: 0;
+    padding: 0 13mm;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    outline: none !important;
+  }
+
+  /* Opakující se horní a dolní okraj na každé stránce A4 */
+  .print-frame {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .print-frame > thead { display: table-header-group; }
+  .print-frame > tfoot { display: table-footer-group; }
+  .print-frame > tbody { display: table-row-group; }
+  .print-frame > tbody > tr { display: table-row; }
+  .print-frame > tbody > tr > td { display: table-cell; vertical-align: top; }
+
+  .print-spacer {
+    height: 11mm;
+  }
+}
+
+@media (max-width: 820px) {
+  .sheet { width: auto; margin: 12px; padding: 18px; }
+  .form-grid, .textareas-grid { grid-template-columns: 1fr; }
+  .doc-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+}

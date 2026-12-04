@@ -2,7 +2,7 @@
 // BONUSOVÉ BODY A KATEGORIE (KAHOOT! A AKTIVITA V HODINĚ)
 // Pravidlo: Za každé 2 body získává student známku 1 (jedničku)
 // ============================================================================
-window.INITIAL_BONUS_DATA = {
+export const INITIAL_BONUS_DATA = {
   "pointsPerGrade": 2,
   "classes": [
     {

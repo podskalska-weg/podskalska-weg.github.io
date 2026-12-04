@@ -1,6 +1,7 @@
+import { PRESET_IMAGES } from '../obrazky';
+
 // Prezentace 4: Parametry hardwaru - Část 2
-window.PRESENTATIONS_LIST = window.PRESENTATIONS_LIST || [];
-window.PRESENTATIONS_LIST.push(  {
+export const parametryHardwaru2 = {
     id: 'hw-parametry-2',
     title: 'Jak číst parametry hardwaru? (Část 2)',
     subtitle: 'Grafika, Úložiště, Zdroj, Skříň, Monitor a Periferie – pasti na peněženku.',
@@ -196,4 +197,4 @@ window.PRESENTATIONS_LIST.push(  {
         correctIndex: 1
       }
     ]
-  });
+  };

@@ -1,6 +1,7 @@
+import { PRESET_IMAGES } from '../obrazky';
+
 // Prezentace 1: Hardware počítače
-window.PRESENTATIONS_LIST = window.PRESENTATIONS_LIST || [];
-window.PRESENTATIONS_LIST.push(  {
+export const hardwareZaklady = {
     id: 'hw-zaklady',
     title: 'Jak funguje počítač? Poznáváme Hardware',
     subtitle: 'Co se skrývá uvnitř počítače a jak spolu jednotlivé díly komunikují.',
@@ -287,4 +288,4 @@ window.PRESENTATIONS_LIST.push(  {
         correctIndex: 1
       }
     ]
-  });
+  };

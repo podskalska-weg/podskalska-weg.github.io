@@ -1,6 +1,5 @@
 // Doplňkové studijní materiály, taháky a pracovní listy
-window.INITIAL_PRESENTATIONS = window.PRESENTATIONS_LIST || [];
-window.INITIAL_RESOURCES = [
+export const INITIAL_RESOURCES = [
   {
     id: 'res-1',
     title: 'Nákupní tahák: Jak poskládat vyvážené PC (PDF přehled)',

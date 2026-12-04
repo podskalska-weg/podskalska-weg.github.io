@@ -1,6 +1,5 @@
 // Prezentace 3: Parametry hardwaru - Část 1
-window.PRESENTATIONS_LIST = window.PRESENTATIONS_LIST || [];
-window.PRESENTATIONS_LIST.push(  {
+export const parametryHardwaru1 = {
     id: 'hw-parametry-1',
     title: 'Jak číst parametry hardwaru? (Část 1)',
     subtitle: 'Procesor, Základní deska a Operační paměť RAM – nenechte se napálit marketingem.',
@@ -220,4 +219,4 @@ window.PRESENTATIONS_LIST.push(  {
         correctIndex: 1
       }
     ]
-  });
+  };
