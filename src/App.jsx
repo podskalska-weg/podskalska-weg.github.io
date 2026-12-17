@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { CircleCheck, Cloud } from 'lucide-react';
+import { CircleCheck, Cloud, Lock } from 'lucide-react';
 import * as fb from './services/firebaseService';
 import { INITIAL_PRESENTATIONS, INITIAL_RESOURCES, INITIAL_BONUS_DATA } from './data';
 import { getTotalPendingGrades } from './utils/stats';
@@ -32,6 +32,7 @@ export function App() {
     lastUpdated: null,
   });
 
+  const [authReady, setAuthReady] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [isTeacher, setIsTeacher] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
@@ -71,6 +72,7 @@ export function App() {
     const unsubscribe = fb.onAuthChanged((user, teacherFlag) => {
       setCurrentUser(user);
       setIsTeacher(teacherFlag);
+      setAuthReady(true);
     });
     return () => unsubscribe();
   }, []);
@@ -120,8 +122,13 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (!authReady) return;
+    if (cloudStatus.configured && !isTeacher) {
+      setIsLoadingCloud(false);
+      return;
+    }
     fetchFromFirebase();
-  }, [fetchFromFirebase]);
+  }, [authReady, isTeacher, cloudStatus.configured, fetchFromFirebase]);
 
   const fetchBackupsList = useCallback(async () => {
     if (!fb.isInitialized()) return;
@@ -472,6 +479,78 @@ export function App() {
     }
   };
 
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-[#0b1120] text-white flex items-center justify-center">
+        <div className="text-sm text-slate-400 animate-pulse">Ověřuji přihlášení...</div>
+      </div>
+    );
+  }
+
+  if (cloudStatus.configured && !isTeacher) {
+    return (
+      <div className="min-h-screen bg-[#0b1120] text-slate-100 flex flex-col items-center justify-center p-6 font-sans">
+        <LoginModal
+          isOpen={showLoginModal}
+          onClose={() => setShowLoginModal(false)}
+          onEmailLogin={async (email, password) => {
+            await fb.loginWithEmail(email, password);
+            setShowLoginModal(false);
+            showToast('Přihlášení učitele proběhlo úspěšně!');
+          }}
+          onGoogleLogin={async () => {
+            await fb.loginWithGoogle();
+            setShowLoginModal(false);
+            showToast('Přihlášení přes Google účet proběhlo úspěšně!');
+          }}
+        />
+
+        <div className="max-w-md w-full bg-slate-900/80 border border-slate-800 rounded-2xl p-8 text-center shadow-2xl">
+          <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-[#00d2ff]/15 border border-[#00d2ff]/40 flex items-center justify-center text-[#00d2ff]">
+            <Lock size={28} />
+          </div>
+          <h1 className="text-2xl font-bold mb-2">Učitelský portál ICT</h1>
+          <p className="text-sm text-slate-400 mb-6">
+            Správa prezentací, bonusových bodů a obsahu je dostupná pouze po přihlášení učitele.
+          </p>
+
+          <button
+            onClick={() => setShowLoginModal(true)}
+            className="w-full py-3 px-4 rounded-xl bg-[#00d2ff] hover:bg-[#38bdf8] text-slate-950 font-bold transition mb-6"
+          >
+            Přihlásit se jako učitel
+          </button>
+
+          <div className="border-t border-slate-800 pt-5">
+            <div className="text-xs uppercase tracking-wider text-slate-500 mb-3">
+              Veřejné sekce pro studenty
+            </div>
+            <div className="flex flex-wrap justify-center gap-2 text-sm">
+              <a
+                href="./prezentovat.html"
+                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+              >
+                Prezentace
+              </a>
+              <a
+                href="./ukol.html"
+                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+              >
+                Úkoly
+              </a>
+              <a
+                href="./vanoce.html"
+                className="px-3 py-1.5 rounded-lg bg-emerald-900/50 border border-emerald-500/30 hover:bg-emerald-800/60 text-emerald-200 transition"
+              >
+                🎄 Vánoční soutěž
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (isLoadingCloud) {
     return (
       <div className="min-h-screen bg-[#0b1120] text-white flex flex-col items-center justify-center gap-4 p-6">
@@ -538,10 +617,12 @@ export function App() {
           onClose={() => setShowLoginModal(false)}
           onEmailLogin={async (email, password) => {
             await fb.loginWithEmail(email, password);
+            setShowLoginModal(false);
             showToast('Přihlášení učitele proběhlo úspěšně!');
           }}
           onGoogleLogin={async () => {
             await fb.loginWithGoogle();
+            setShowLoginModal(false);
             showToast('Přihlášení přes Google účet proběhlo úspěšně!');
           }}
         />

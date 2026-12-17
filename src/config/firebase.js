@@ -21,7 +21,7 @@ export const DEV_BYPASS_AUTH =
   import.meta.env.DEV && import.meta.env.VITE_DEV_BYPASS_AUTH !== 'false';
 
 // Volitelně omezte oprávnění učitele na konkrétní e-mail (např. 'ucitel@skola.cz')
-export const TEACHER_EMAIL = import.meta.env.VITE_TEACHER_EMAIL || '';
+export const TEACHER_EMAIL = import.meta.env.VITE_TEACHER_EMAIL || 'erik.weglarz2@gmail.com';
 
 let app = null;
 let db = null;

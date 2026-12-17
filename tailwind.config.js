@@ -5,6 +5,7 @@ export default {
     './index.html',
     './prezentovat.html',
     './ukol.html',
+    './vanoce.html',
     './src/**/*.{js,jsx,ts,tsx}',
   ],
   theme: {

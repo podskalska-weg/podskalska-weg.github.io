@@ -11,6 +11,7 @@ export default defineConfig({
         main: resolve(__dirname, 'index.html'),
         prezentovat: resolve(__dirname, 'prezentovat.html'),
         ukol: resolve(__dirname, 'ukol.html'),
+        vanoce: resolve(__dirname, 'vanoce.html'),
       },
     },
   },
