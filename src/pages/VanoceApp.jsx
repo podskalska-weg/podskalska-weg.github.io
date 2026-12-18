@@ -2,6 +2,12 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Trophy,
   Zap,
+  Crosshair,
+  LayoutGrid,
+  Brain,
+  BookOpen,
+  Hash,
+  Eye,
   Keyboard,
   CircleDot,
   Globe,
@@ -41,16 +47,16 @@ import {
 } from 'firebase/auth';
 import { db, auth, TEACHER_EMAIL, DEV_BYPASS_AUTH } from '../config/firebase';
 
-const ROOMS = ['1.A', '1.B', '1.C', 'Vše'];
+const ROOMS = ['1.C', '1.D'];
 
 const GAMES = [
   {
     id: 'reaction',
-    name: 'Lidský ping',
-    subtitle: 'Human Benchmark – Reaction Time',
+    name: 'Reaction Time',
+    subtitle: 'Human Benchmark – Lidský ping',
     icon: Zap,
     unit: 'ms',
-    sort: 'asc', // nižší je lepší
+    sort: 'asc',
     placeholder: 'např. 195',
     hint: 'Zadej průměr z 5 pokusů v milisekundách (nižší = lepší).',
     url: 'https://humanbenchmark.com/tests/reactiontime',
@@ -59,12 +65,96 @@ const GAMES = [
     type: 'number',
   },
   {
+    id: 'aim',
+    name: 'Aim Trainer',
+    subtitle: 'Human Benchmark – Přesnost myší',
+    icon: Crosshair,
+    unit: 'ms',
+    sort: 'asc',
+    placeholder: 'např. 420',
+    hint: 'Zadej průměrný čas na jeden terč v milisekundách (nižší = lepší).',
+    url: 'https://humanbenchmark.com/tests/aim',
+    min: 100,
+    max: 5000,
+    type: 'number',
+  },
+  {
+    id: 'sequence',
+    name: 'Sequence Memory',
+    subtitle: 'Human Benchmark – Paměť sekvencí',
+    icon: LayoutGrid,
+    unit: 'úroveň',
+    sort: 'desc',
+    placeholder: 'např. 12',
+    hint: 'Zadej nejvyšší dosaženou úroveň (Level).',
+    url: 'https://humanbenchmark.com/tests/sequence',
+    min: 1,
+    max: 150,
+    type: 'number',
+  },
+  {
+    id: 'chimp',
+    name: 'Chimp Test',
+    subtitle: 'Human Benchmark – Šimpanzí paměť',
+    icon: Brain,
+    unit: 'čísel',
+    sort: 'desc',
+    placeholder: 'např. 10',
+    hint: 'Zadej dosažené skóre (počet zapamatovaných čísel).',
+    url: 'https://humanbenchmark.com/tests/chimp',
+    min: 4,
+    max: 40,
+    type: 'number',
+  },
+  {
+    id: 'verbal',
+    name: 'Verbal Memory',
+    subtitle: 'Human Benchmark – Slovní paměť',
+    icon: BookOpen,
+    unit: 'bodů',
+    sort: 'desc',
+    placeholder: 'např. 65',
+    hint: 'Zadej dosažené skóre (počet správně určených slov).',
+    url: 'https://humanbenchmark.com/tests/verbal-memory',
+    min: 1,
+    max: 2000,
+    type: 'number',
+  },
+  {
+    id: 'number',
+    name: 'Number Memory',
+    subtitle: 'Human Benchmark – Číselná paměť',
+    icon: Hash,
+    unit: 'úroveň',
+    sort: 'desc',
+    placeholder: 'např. 11',
+    hint: 'Zadej nejvyšší dosaženou úroveň (počet cifer).',
+    url: 'https://humanbenchmark.com/tests/number-memory',
+    min: 1,
+    max: 50,
+    type: 'number',
+  },
+  {
+    id: 'visual',
+    name: 'Visual Memory',
+    subtitle: 'Human Benchmark – Vizuální paměť',
+    icon: Eye,
+    unit: 'úroveň',
+    sort: 'desc',
+    placeholder: 'např. 10',
+    hint: 'Zadej nejvyšší dosaženou úroveň (Level).',
+    url: 'https://humanbenchmark.com/tests/memory',
+    min: 1,
+    max: 50,
+    type: 'number',
+  },
+  {
     id: 'typing',
     name: 'Monkeytype',
     subtitle: 'Sprint na klávesnici (30 s, CZ)',
     icon: Keyboard,
     unit: 'WPM',
-    sort: 'desc', // vyšší je lepší
+    sort: 'desc',
     placeholder: 'např. 68',
     hint: 'Zadej dosažené WPM (slov za minutu).',
     url: 'https://monkeytype.com/',
@@ -128,7 +218,6 @@ const GAMES = [
   },
 ];
 
-// Komprese nahraného obrázku v prohlížeči (vejde se bezpečně do limitu Firestore)
 function compressImage(file, maxWidth = 1100, quality = 0.72) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -146,7 +235,6 @@ function compressImage(file, maxWidth = 1100, quality = 0.72) {
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
         let dataUrl = canvas.toDataURL('image/jpeg', quality);
-        // Pojistka pro velmi detailní screenshoty
         if (dataUrl.length > 750_000) {
           canvas.width = Math.round(w * 0.7);
           canvas.height = Math.round(h * 0.7);
@@ -163,13 +251,12 @@ function compressImage(file, maxWidth = 1100, quality = 0.72) {
 
 export function VanoceApp() {
   const [activeGameId, setActiveGameId] = useState('reaction');
-  const [room, setRoom] = useState('1.A');
+  const [room, setRoom] = useState('1.C');
   const [projectorMode, setProjectorMode] = useState(false);
 
   const [entries, setEntries] = useState([]);
   const [submissionsLocked, setSubmissionsLocked] = useState(false);
 
-  // Auth stav (učitelské ovládání)
   const [user, setUser] = useState(null);
   const isTeacher = useMemo(() => {
     if (DEV_BYPASS_AUTH) return true;
@@ -178,27 +265,23 @@ export function VanoceApp() {
     return user.email?.toLowerCase() === TEACHER_EMAIL.toLowerCase();
   }, [user]);
 
-  // Formulář pro studenty
   const [playerName, setPlayerName] = useState('');
   const [scoreValue, setScoreValue] = useState('');
   const [note, setNote] = useState('');
   const [imagePreview, setImagePreview] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [statusMsg, setStatusMsg] = useState(null); // { type: 'ok'|'err', text: string }
+  const [statusMsg, setStatusMsg] = useState(null);
   const fileInputRef = useRef(null);
 
-  // Lightbox pro promítání memů
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
   const activeGame = GAMES.find((g) => g.id === activeGameId) || GAMES[0];
 
-  // Sledování přihlášení
   useEffect(() => {
     if (!auth) return;
     return onAuthStateChanged(auth, (u) => setUser(u));
   }, []);
 
-  // Živý odběr všech záznamů z Firestore (bez nutnosti složených indexů)
   useEffect(() => {
     if (!db) return;
     const unsubEntries = onSnapshot(collection(db, 'vanoce_entries'), (snap) => {
@@ -216,13 +299,10 @@ export function VanoceApp() {
     };
   }, []);
 
-  // Vyfiltrované a seřazené záznamy pro aktivní hru a třídu
   const filteredEntries = useMemo(() => {
-    const base = entries.filter((e) => {
-      if (e.gameId !== activeGameId) return false;
-      if (room !== 'Vše' && e.room !== room) return false;
-      return true;
-    });
+    const base = entries.filter(
+      (e) => e.gameId === activeGameId && e.room === room
+    );
 
     if (activeGame.sort === 'asc') {
       return [...base].sort((a, b) => Number(a.score) - Number(b.score));
@@ -230,13 +310,11 @@ export function VanoceApp() {
     if (activeGame.sort === 'desc') {
       return [...base].sort((a, b) => Number(b.score) - Number(a.score));
     }
-    // newest first (pro memy)
     return [...base].sort(
       (a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)
     );
   }, [entries, activeGameId, room, activeGame.sort]);
 
-  // Klávesové šipky v Lightboxu
   useEffect(() => {
     if (lightboxIndex === null) return;
     const onKey = (e) => {
@@ -286,8 +364,6 @@ export function VanoceApp() {
       return;
     }
 
-    const targetRoom = room === 'Vše' ? '1.A' : room;
-
     if (activeGame.type === 'number') {
       const parsed = parseFloat(String(scoreValue).replace(',', '.'));
       if (Number.isNaN(parsed) || parsed < activeGame.min || parsed > activeGame.max) {
@@ -302,7 +378,7 @@ export function VanoceApp() {
       try {
         await addDoc(collection(db, 'vanoce_entries'), {
           gameId: activeGameId,
-          room: targetRoom,
+          room,
           name: cleanName,
           score: parsed,
           note: note.trim().slice(0, 80),
@@ -326,7 +402,7 @@ export function VanoceApp() {
       try {
         await addDoc(collection(db, 'vanoce_entries'), {
           gameId: activeGameId,
-          room: targetRoom,
+          room,
           name: cleanName,
           caption: note.trim().slice(0, 120),
           imageData: imagePreview,
@@ -407,13 +483,13 @@ export function VanoceApp() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Přepínač třídy */}
+            {/* Přepínač třídy (jen 1.C a 1.D) */}
             <div className="flex bg-slate-900 rounded-lg p-1 border border-slate-800">
               {ROOMS.map((r) => (
                 <button
                   key={r}
                   onClick={() => setRoom(r)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-bold transition ${
+                  className={`px-3 py-1 rounded-md text-xs font-bold transition ${
                     room === r
                       ? 'bg-[#00d2ff] text-slate-950'
                       : 'text-slate-400 hover:text-white'
@@ -475,13 +551,13 @@ export function VanoceApp() {
       </header>
 
       {/* Záložky her */}
-      <nav className="border-b border-slate-800/80 bg-slate-900/40 px-4 py-3 overflow-x-auto">
-        <div className="max-w-7xl mx-auto flex gap-2 min-w-max">
+      <nav className="border-b border-slate-800/80 bg-slate-900/40 px-4 py-3">
+        <div className="max-w-7xl mx-auto flex flex-wrap gap-2">
           {GAMES.map((game) => {
             const Icon = game.icon;
             const active = game.id === activeGameId;
             const count = entries.filter(
-              (e) => e.gameId === game.id && (room === 'Vše' || e.room === room)
+              (e) => e.gameId === game.id && e.room === room
             ).length;
             return (
               <button
@@ -490,15 +566,15 @@ export function VanoceApp() {
                   setActiveGameId(game.id);
                   setLightboxIndex(null);
                 }}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition border ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition border ${
                   active
                     ? 'bg-[#00d2ff]/15 text-[#00d2ff] border-[#00d2ff]/50 shadow-lg shadow-[#00d2ff]/10'
                     : 'bg-slate-900/70 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
                 }`}
               >
-                <Icon size={17} />
+                <Icon size={15} />
                 <span>{game.name}</span>
-                <span className="text-xs px-1.5 py-0.5 rounded-md bg-slate-950/70 text-slate-400">
+                <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-slate-950/70 text-slate-400">
                   {count}
                 </span>
               </button>
@@ -509,7 +585,7 @@ export function VanoceApp() {
 
       {/* Hlavní obsah */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Levý panel: Formulář pro žáky (skrytý v režimu projektoru) */}
+        {/* Levý panel: Formulář pro žáky */}
         {!projectorMode && (
           <section className="lg:col-span-4 space-y-4">
             <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-xl">
@@ -543,7 +619,7 @@ export function VanoceApp() {
                 <form onSubmit={handleSubmit} className="space-y-3.5">
                   <div>
                     <label className="block text-xs font-bold text-slate-400 mb-1">
-                      Tvoje jméno / přezdívka
+                      Tvoje jméno / přezdívka ({room})
                     </label>
                     <input
                       type="text"
